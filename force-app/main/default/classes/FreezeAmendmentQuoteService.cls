@@ -171,6 +171,7 @@ public without sharing class FreezeAmendmentQuoteService {
     private static Asset queryAssetForAmendment(Id assetId) {
         List<Asset> assets = [
             SELECT Id, Name, AccountId, Product2Id, Quantity, Status,
+                   LifecycleStartDate, LifecycleEndDate,
                    Product2.Name,
                    Account.Name,
                    Account.BillingStreet, Account.BillingCity, Account.BillingState,
@@ -335,8 +336,16 @@ public without sharing class FreezeAmendmentQuoteService {
         Asset asset,
         FreezeRequest__c freezeRequest
     ) {
-        // Get PricebookEntry for the product
+        // Get PricebookEntry for the product with ProductSellingModel info
         Id pricebookEntryId = getPricebookEntryForProduct(asset.Product2Id);
+
+        // Query PricebookEntry to get ProductSellingModel
+        PricebookEntry pbe = [
+            SELECT Id, ProductSellingModelId, ProductSellingModel.Name, ProductSellingModel.PricingTermUnit
+            FROM PricebookEntry
+            WHERE Id = :pricebookEntryId
+            LIMIT 1
+        ];
 
         // Calculate quantity change: negate current quantity for freeze period
         Decimal quantityChange = -(asset.Quantity != null ? asset.Quantity : 1);
@@ -352,11 +361,51 @@ public without sharing class FreezeAmendmentQuoteService {
             UnitPrice = 0.00, // No charge during freeze
             ServiceDate = freezeRequest.Requested_Start_Date__c,
             StartDate = freezeRequest.Requested_Start_Date__c, // Freeze start date
-            PricebookEntryId = pricebookEntryId,
-            // Set subscription fields for Evergreen products (most common for memberships)
-            BillingFrequency = 'Monthly',
-            PeriodBoundary = 'Anniversary'
+            PricebookEntryId = pricebookEntryId
         );
+
+        // Set subscription fields based on ProductSellingModel
+        if (pbe.ProductSellingModelId != null && pbe.ProductSellingModel != null) {
+            String psmName = pbe.ProductSellingModel.Name;
+            String pricingTermUnit = pbe.ProductSellingModel.PricingTermUnit;
+
+            System.debug('Freeze Start - PSM: ' + psmName + ', PricingTermUnit: ' + pricingTermUnit);
+
+            // Term Monthly: Set billing frequency, period boundary, AND EndDate
+            if (psmName == 'Term Monthly' || (psmName.contains('Term') && pricingTermUnit == 'Months')) {
+                lineItem.BillingFrequency = 'Monthly';
+                lineItem.PeriodBoundary = 'Anniversary';
+                if (asset.LifecycleEndDate != null) {
+                    lineItem.EndDate = asset.LifecycleEndDate.date(); // Set to original asset end date
+                    System.debug('  → Term Monthly: EndDate = ' + lineItem.EndDate);
+                }
+            }
+            // Term Annual: Set billing frequency, period boundary, AND EndDate
+            else if (psmName == 'Term Annual' || (psmName.contains('Term') && pricingTermUnit == 'Annual')) {
+                lineItem.BillingFrequency = 'Annual';
+                lineItem.PeriodBoundary = 'Anniversary';
+                if (asset.LifecycleEndDate != null) {
+                    lineItem.EndDate = asset.LifecycleEndDate.date(); // Set to original asset end date
+                    System.debug('  → Term Annual: EndDate = ' + lineItem.EndDate);
+                }
+            }
+            // Evergreen Monthly: Set billing frequency and period boundary (NO EndDate)
+            else if (psmName == 'Evergreen Monthly' || pricingTermUnit == 'Month') {
+                lineItem.BillingFrequency = 'Monthly';
+                lineItem.PeriodBoundary = 'Anniversary';
+                System.debug('  → Evergreen Monthly: No EndDate');
+            }
+            // Evergreen Annual: Set billing frequency and period boundary (NO EndDate)
+            else if (psmName == 'Evergreen Annual' || pricingTermUnit == 'Year') {
+                lineItem.BillingFrequency = 'Annual';
+                lineItem.PeriodBoundary = 'Anniversary';
+                System.debug('  → Evergreen Annual: No EndDate');
+            }
+            // One-Time: No billing frequency or period boundary
+            else if (psmName == 'One-Time') {
+                System.debug('  → One-Time: No billing frequency or EndDate');
+            }
+        }
 
         return lineItem;
     }
@@ -369,7 +418,16 @@ public without sharing class FreezeAmendmentQuoteService {
         Asset asset,
         FreezeRequest__c freezeRequest
     ) {
+        // Get PricebookEntry for the product with ProductSellingModel info
         Id pricebookEntryId = getPricebookEntryForProduct(asset.Product2Id);
+
+        // Query PricebookEntry to get ProductSellingModel
+        PricebookEntry pbe = [
+            SELECT Id, ProductSellingModelId, ProductSellingModel.Name, ProductSellingModel.PricingTermUnit
+            FROM PricebookEntry
+            WHERE Id = :pricebookEntryId
+            LIMIT 1
+        ];
 
         // Restore original quantity
         Decimal quantityChange = (asset.Quantity != null ? asset.Quantity : 1);
@@ -381,11 +439,51 @@ public without sharing class FreezeAmendmentQuoteService {
             StartQuantity = 0, // Starting from 0 (frozen state)
             ServiceDate = freezeRequest.Requested_End_Date__c,
             StartDate = freezeRequest.Requested_End_Date__c, // Freeze end date
-            PricebookEntryId = pricebookEntryId,
-            // Set subscription fields for Evergreen products
-            BillingFrequency = 'Monthly',
-            PeriodBoundary = 'Anniversary'
+            PricebookEntryId = pricebookEntryId
         );
+
+        // Set subscription fields based on ProductSellingModel
+        if (pbe.ProductSellingModelId != null && pbe.ProductSellingModel != null) {
+            String psmName = pbe.ProductSellingModel.Name;
+            String pricingTermUnit = pbe.ProductSellingModel.PricingTermUnit;
+
+            System.debug('Freeze End - PSM: ' + psmName + ', PricingTermUnit: ' + pricingTermUnit);
+
+            // Term Monthly: Set billing frequency, period boundary, AND EndDate
+            if (psmName == 'Term Monthly' || (psmName.contains('Term') && pricingTermUnit == 'Months')) {
+                lineItem.BillingFrequency = 'Monthly';
+                lineItem.PeriodBoundary = 'Anniversary';
+                if (asset.LifecycleEndDate != null) {
+                    lineItem.EndDate = asset.LifecycleEndDate.date(); // Set to original asset end date
+                    System.debug('  → Term Monthly: EndDate = ' + lineItem.EndDate);
+                }
+            }
+            // Term Annual: Set billing frequency, period boundary, AND EndDate
+            else if (psmName == 'Term Annual' || (psmName.contains('Term') && pricingTermUnit == 'Annual')) {
+                lineItem.BillingFrequency = 'Annual';
+                lineItem.PeriodBoundary = 'Anniversary';
+                if (asset.LifecycleEndDate != null) {
+                    lineItem.EndDate = asset.LifecycleEndDate.date(); // Set to original asset end date
+                    System.debug('  → Term Annual: EndDate = ' + lineItem.EndDate);
+                }
+            }
+            // Evergreen Monthly: Set billing frequency and period boundary (NO EndDate)
+            else if (psmName == 'Evergreen Monthly' || pricingTermUnit == 'Month') {
+                lineItem.BillingFrequency = 'Monthly';
+                lineItem.PeriodBoundary = 'Anniversary';
+                System.debug('  → Evergreen Monthly: No EndDate');
+            }
+            // Evergreen Annual: Set billing frequency and period boundary (NO EndDate)
+            else if (psmName == 'Evergreen Annual' || pricingTermUnit == 'Year') {
+                lineItem.BillingFrequency = 'Annual';
+                lineItem.PeriodBoundary = 'Anniversary';
+                System.debug('  → Evergreen Annual: No EndDate');
+            }
+            // One-Time: No billing frequency or period boundary
+            else if (psmName == 'One-Time') {
+                System.debug('  → One-Time: No billing frequency or EndDate');
+            }
+        }
 
         return lineItem;
     }

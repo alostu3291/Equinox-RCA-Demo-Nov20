@@ -1,0 +1,166 @@
+<template>
+    <div class="equinox-page">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Commit to Something</h1>
+                <p class="hero-subtitle">Choose the membership that fits your lifestyle</p>
+            </div>
+        </div>
+
+        <!-- Main Content Container -->
+        <div class="content-container">
+
+            <!-- Location Selection -->
+            <div class="location-section">
+                <label class="input-label">Select Your Home Club</label>
+                <lightning-combobox
+                    variant="label-hidden"
+                    value={selectedLocation}
+                    placeholder="Choose your location"
+                    options={clubLocations}
+                    onchange={handleLocationChange}
+                    class="location-input">
+                </lightning-combobox>
+            </div>
+
+            <!-- Membership Tiers - Horizontal Blocks -->
+            <div class="tiers-section">
+                <h2 class="section-heading">Select Your Tier</h2>
+
+                <div class="tiers-row">
+                    <template for:each={membershipTiers} for:item="tier">
+                        <div key={tier.id}
+                             class={tier.cardClass}
+                             data-tier-id={tier.id}
+                             onclick={handleTierSelect}>
+
+                            <div class="tier-content">
+                                <h3 class="tier-title">{tier.name}</h3>
+
+                                <div class="tier-pricing">
+                                    <div class="monthly-price">
+                                        <span class="price-value">${tier.monthlyPrice}</span>
+                                        <span class="price-label">/month</span>
+                                    </div>
+                                    <template if:true={tier.initiationFee}>
+                                        <div class="initiation">+${tier.initiationFee} initiation</div>
+                                    </template>
+                                    <template if:false={tier.initiationFee}>
+                                        <div class="no-initiation">No initiation fee</div>
+                                    </template>
+                                </div>
+
+                                <ul class="tier-benefits">
+                                    <template for:each={tier.features} for:item="feature">
+                                        <li key={feature}>{feature}</li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Customize Membership -->
+            <div class="customize-section">
+                <h2 class="section-heading">Customize Your Membership</h2>
+                <p class="section-description">Enhance your experience with add-ons</p>
+
+                <div class="addons-list">
+                    <template for:each={addOnOptions} for:item="addon">
+                        <div key={addon.id} class="addon-option">
+                            <lightning-input
+                                type="checkbox"
+                                label={addon.label}
+                                value={addon.id}
+                                data-addon-id={addon.id}
+                                onchange={handleAddOnToggle}>
+                            </lightning-input>
+                            <span class="addon-cost">+${addon.price}/mo</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Total & Checkout -->
+            <template if:true={selectedTierName}>
+                <div class="checkout-section">
+                    <div class="checkout-box">
+                        <h2 class="section-heading">Your Total</h2>
+
+                        <!-- Line Items -->
+                        <div class="line-items">
+                            <div class="line-item">
+                                <span class="item-name">{selectedTierName} Membership</span>
+                                <span class="item-price">${selectedTierPrice}/mo</span>
+                            </div>
+
+                            <template if:true={selectedInitiationFee}>
+                                <div class="line-item initiation-item">
+                                    <span class="item-name">Initiation Fee (one-time)</span>
+                                    <span class="item-price">${selectedInitiationFee}</span>
+                                </div>
+                            </template>
+
+                            <template if:true={hasAddOns}>
+                                <template for:each={selectedAddOnsList} for:item="addon">
+                                    <div key={addon.id} class="line-item">
+                                        <span class="item-name">{addon.name}</span>
+                                        <span class="item-price">+${addon.price}/mo</span>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Promo Code -->
+                        <div class="promo-section">
+                            <lightning-input
+                                type="text"
+                                label="Promotion Code"
+                                placeholder="Enter code"
+                                value={promoCode}
+                                onchange={handlePromoCodeChange}
+                                class="promo-field">
+                            </lightning-input>
+                            <lightning-button
+                                label="Apply"
+                                onclick={applyPromoCode}
+                                variant="neutral"
+                                class="apply-btn">
+                            </lightning-button>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Total -->
+                        <div class="total-section">
+                            <div class="total-row">
+                                <span class="total-label">Monthly Total</span>
+                                <span class="total-amount">${totalMonthly}/mo</span>
+                            </div>
+                            <template if:true={totalInitiation}>
+                                <div class="due-today">
+                                    <span class="due-label">Due at Signup</span>
+                                    <span class="due-amount">${totalInitiation}</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Checkout Button -->
+                        <lightning-button
+                            label="Proceed to Checkout"
+                            onclick={handleCheckout}
+                            variant="brand"
+                            class="checkout-btn"
+                            disabled={checkoutDisabled}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </div>
+</template>

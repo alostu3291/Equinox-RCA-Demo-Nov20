@@ -1,0 +1,145 @@
+<template>
+    <lightning-card title="Request Membership Freeze" icon-name="custom:custom63">
+
+        <div class="slds-var-p-around_medium">
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-text-align_center slds-var-p-around_large">
+                    <lightning-spinner alternative-text="Loading memberships..." size="medium"></lightning-spinner>
+                    <p class="slds-var-m-top_small">Loading memberships...</p>
+                </div>
+            </template>
+
+            <!-- Error Message -->
+            <template if:true={error}>
+                <div class="slds-box slds-theme_error slds-var-m-bottom_medium">
+                    <p><strong>Error:</strong> {error}</p>
+                </div>
+            </template>
+
+            <!-- No Memberships (only show when NOT loading and NO error) -->
+            <template if:false={isLoading}>
+                <template if:false={error}>
+                    <template if:false={hasMemberships}>
+                        <div class="slds-box slds-theme_warning slds-text-align_center slds-var-p-around_large">
+                            <p class="slds-text-heading_small">No freeze-eligible memberships found.</p>
+                            <p class="slds-var-m-top_small">Only memberships with CurrentQuantity > 0 can be frozen.</p>
+                        </div>
+                    </template>
+                </template>
+            </template>
+
+            <!-- Wizard Content -->
+            <template if:true={hasMemberships}>
+
+                <!-- Step 1: Select Memberships -->
+                <div class="slds-var-m-bottom_large">
+                    <h3 class="slds-text-heading_small slds-var-m-bottom_small">
+                        Select Memberships to Freeze
+                    </h3>
+                    <lightning-checkbox-group
+                        name="memberships"
+                        label="Active Memberships"
+                        options={memberships}
+                        value={selectedAssetIds}
+                        onchange={handleAssetSelection}
+                        required>
+                    </lightning-checkbox-group>
+                </div>
+
+                <!-- Step 2: Freeze Dates -->
+                <div class="slds-var-m-bottom_large">
+                    <h3 class="slds-text-heading_small slds-var-m-bottom_small">
+                        Freeze Period
+                    </h3>
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col">
+                            <lightning-input
+                                type="date"
+                                name="startDate"
+                                label="Start Date"
+                                value={startDate}
+                                onchange={handleStartDateChange}
+                                required>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col">
+                            <lightning-input
+                                type="date"
+                                name="endDate"
+                                label="End Date"
+                                value={endDate}
+                                onchange={handleEndDateChange}
+                                required>
+                            </lightning-input>
+                        </div>
+                    </div>
+                    <template if:true={freezeDuration}>
+                        <p class="slds-var-m-top_small slds-text-color_weak">
+                            Duration: <strong>{freezeDuration}</strong>
+                        </p>
+                    </template>
+                </div>
+
+                <!-- Step 3: Reason -->
+                <div class="slds-var-m-bottom_large">
+                    <h3 class="slds-text-heading_small slds-var-m-bottom_small">
+                        Reason for Freeze
+                    </h3>
+                    <lightning-combobox
+                        name="reasonCategory"
+                        label="Category"
+                        value={reasonCategory}
+                        options={reasonOptions}
+                        onchange={handleReasonCategoryChange}
+                        required>
+                    </lightning-combobox>
+                    <lightning-textarea
+                        name="reasonNotes"
+                        label="Additional Notes (Optional)"
+                        value={reasonNotes}
+                        onchange={handleReasonNotesChange}
+                        class="slds-var-m-top_small">
+                    </lightning-textarea>
+                </div>
+
+                <!-- Summary -->
+                <template if:true={canSubmit}>
+                    <div class="slds-box slds-theme_shade slds-var-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-var-m-bottom_small">Summary</h3>
+                        <ul class="slds-list_dotted">
+                            <li><strong>{selectedAssetIds.length}</strong> membership(s) selected</li>
+                            <li>Freeze from <strong>{startDate}</strong> to <strong>{endDate}</strong></li>
+                            <li>Duration: <strong>{freezeDuration}</strong></li>
+                            <li>Reason: <strong>{reasonCategory}</strong></li>
+                        </ul>
+                        <p class="slds-var-m-top_small slds-text-color_weak">
+                            ℹ️ Amendment Quotes will be automatically created and repriced
+                        </p>
+                    </div>
+                </template>
+
+            </template>
+
+        </div>
+
+        <!-- Footer Actions -->
+        <div slot="footer" class="slds-clearfix">
+            <div class="slds-float_right">
+                <lightning-button
+                    label="Cancel"
+                    onclick={handleCancel}
+                    class="slds-var-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Create Freeze Request"
+                    onclick={handleSubmit}
+                    disabled={isSubmitting}>
+                </lightning-button>
+            </div>
+        </div>
+
+    </lightning-card>
+</template>

@@ -1,0 +1,101 @@
+<template>
+    <lightning-card title="Add Products to Order" icon-name="standard:product">
+        <div class="slds-m-around_medium">
+            <!-- Instructions -->
+            <div class="slds-m-bottom_medium">
+                <lightning-formatted-rich-text
+                    value="<p>Select products from the Order's pricebook to add. All products will be added with <strong>quantity = 1</strong> and proper subscription fields.</p>"
+                ></lightning-formatted-rich-text>
+            </div>
+
+            <!-- Loading Products -->
+            <template if:true={isLoadingProducts}>
+                <div class="slds-text-align_center slds-m-vertical_medium">
+                    <lightning-spinner
+                        alternative-text="Loading products..."
+                        size="small"
+                    ></lightning-spinner>
+                    <p class="slds-m-top_small">Loading available products...</p>
+                </div>
+            </template>
+
+            <!-- Product List -->
+            <template if:true={hasProducts}>
+                <div class="slds-m-bottom_medium">
+                    <div class="slds-box">
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">
+                            Available Products
+                        </h3>
+                        <div class="product-list">
+                            <template for:each={availableProducts} for:item="product">
+                                <div key={product.id} class="slds-m-bottom_x-small">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label={product.label}
+                                        data-id={product.id}
+                                        onchange={handleProductSelection}
+                                    ></lightning-input>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected Count -->
+                <template if:true={hasSelectedProducts}>
+                    <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                        <p>
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="slds-m-right_x-small"
+                            ></lightning-icon>
+                            <strong>{selectedProductIds.size} product(s) selected</strong>
+                            (will be added with quantity = 1)
+                        </p>
+                    </div>
+                </template>
+
+                <!-- Action Button -->
+                <div class="slds-clearfix">
+                    <div class="slds-float_right">
+                        <lightning-button
+                            label={buttonLabel}
+                            variant="brand"
+                            onclick={handleAddProducts}
+                            disabled={isLoading}
+                            icon-name="utility:add"
+                        ></lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Products Message -->
+            <template if:false={hasProducts}>
+                <template if:false={isLoadingProducts}>
+                    <div class="slds-illustration slds-illustration_small">
+                        <div class="slds-text-align_center">
+                            <lightning-icon
+                                icon-name="utility:info"
+                                size="small"
+                            ></lightning-icon>
+                            <h3 class="slds-text-heading_small slds-m-top_small">
+                                {noProductsMessage}
+                            </h3>
+                        </div>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Loading Spinner (during add) -->
+            <template if:true={isLoading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner
+                        alternative-text="Adding products..."
+                        size="medium"
+                    ></lightning-spinner>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

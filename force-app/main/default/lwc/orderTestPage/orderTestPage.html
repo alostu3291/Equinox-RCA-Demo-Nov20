@@ -1,0 +1,39 @@
+<template>
+    <lightning-card title="Order Test Page" icon-name="standard:orders">
+        <div class="slds-p-around_medium">
+            <lightning-button
+                label="Test Order Creation"
+                variant="brand"
+                onclick={handleTestOrder}
+                disabled={loading}>
+            </lightning-button>
+
+            <template if:true={loading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner alternative-text="Creating order..."></lightning-spinner>
+                    <p class="slds-text-align_center">Creating order...</p>
+                </div>
+            </template>
+
+            <template if:true={hasResult}>
+                <div class="slds-box slds-theme_success slds-m-top_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">✅ Success!</h3>
+                    <p><strong>Order ID:</strong> {result.orderId}</p>
+                    <p><strong>Order Number:</strong> {result.orderNumber}</p>
+                    <p><strong>Account ID:</strong> {result.accountId}</p>
+                    <p><strong>Message:</strong> {result.message}</p>
+                </div>
+            </template>
+
+            <template if:true={hasError}>
+                <div class="slds-box slds-theme_error slds-m-top_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">❌ Error</h3>
+                    <p><strong>Message:</strong></p>
+                    <p class="slds-m-bottom_small">{errorMessage}</p>
+                    <p><strong>Full Error Details:</strong></p>
+                    <pre class="slds-scrollable_x">{errorDetails}</pre>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

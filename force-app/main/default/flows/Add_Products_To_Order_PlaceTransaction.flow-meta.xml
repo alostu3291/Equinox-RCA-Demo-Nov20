@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Adds selected products to Order using RCA Place Sales Transaction API. Pass in PricebookEntry IDs and Order ID.</description>
+    <label>Add Products To Order (PlaceTransaction)</label>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- ACTION CALL -->
+    <actionCalls>
+        <name>Call_RCA_API</name>
+        <label>Call RCA API</label>
+        <locationX>176</locationX>
+        <locationY>782</locationY>
+        <actionName>PlaceSalesTransactionFlowAction</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>orderRecord</name>
+            <value>
+                <elementReference>varOrder</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>orderActionRecord</name>
+            <value>
+                <elementReference>varOrderAction</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>orderItems</name>
+            <value>
+                <elementReference>varOrderItems</elementReference>
+            </value>
+        </inputParameters>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+
+    <!-- ASSIGNMENTS -->
+    <assignments>
+        <name>Add_OrderItem_To_Collection</name>
+        <label>Add OrderItem To Collection</label>
+        <locationX>264</locationX>
+        <locationY>674</locationY>
+        <assignmentItems>
+            <assignToReference>varOrderItems</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>varCurrentOrderItem</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Products</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Set_OrderAction_Fields</name>
+        <label>Set OrderAction Fields</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>varOrderAction.OrderId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varOrder.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varOrderAction.Type</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Add</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Products</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Set_OrderItem_Fields</name>
+        <label>Set OrderItem Fields</label>
+        <locationX>264</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.OrderId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varOrder.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.Product2Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varCurrentProduct.Product2Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.PricebookEntryId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varCurrentProduct.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.Quantity</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.UnitPrice</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varCurrentProduct.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.ListPrice</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varCurrentProduct.UnitPrice</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCurrentOrderItem.ServiceDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Add_OrderItem_To_Collection</targetReference>
+        </connector>
+    </assignments>
+
+    <!-- LOOPS -->
+    <loops>
+        <name>Loop_Products</name>
+        <label>Loop Products</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <collectionReference>varProducts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Set_OrderItem_Fields</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Call_RCA_API</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <!-- RECORD LOOKUPS -->
+    <recordLookups>
+        <name>Get_Order</name>
+        <label>Get Order</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Products</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varOrderId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Order</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Pricebook2Id</queriedFields>
+        <queriedFields>AccountId</queriedFields>
+        <queriedFields>EffectiveDate</queriedFields>
+        <outputReference>varOrder</outputReference>
+    </recordLookups>
+
+    <recordLookups>
+        <name>Get_Products</name>
+        <label>Get Products</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_OrderAction_Fields</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value>
+                <elementReference>varPricebookEntryIds</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>PricebookEntry</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Product2Id</queriedFields>
+        <queriedFields>UnitPrice</queriedFields>
+        <queriedFields>ProductSellingModelId</queriedFields>
+        <outputReference>varProducts</outputReference>
+    </recordLookups>
+
+    <!-- START -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Order</targetReference>
+        </connector>
+    </start>
+
+    <!-- STATUS -->
+    <status>Active</status>
+
+    <!-- VARIABLES -->
+    <variables>
+        <name>varCurrentOrderItem</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OrderItem</objectType>
+    </variables>
+
+    <variables>
+        <name>varPricebookEntryIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <variables>
+        <name>varCurrentProduct</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>PricebookEntry</objectType>
+    </variables>
+
+    <variables>
+        <name>varOrder</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Order</objectType>
+    </variables>
+
+    <variables>
+        <name>varOrderAction</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OrderAction</objectType>
+    </variables>
+
+    <variables>
+        <name>varOrderId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <variables>
+        <name>varOrderItems</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OrderItem</objectType>
+    </variables>
+
+    <variables>
+        <name>varProducts</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>PricebookEntry</objectType>
+    </variables>
+
+</Flow>

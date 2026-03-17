@@ -1,0 +1,23 @@
+<template>
+    <!-- Show membership selector or checkout based on current step -->
+    <template if:false={showCheckout}>
+        <c-membership-selector
+            oncheckout={handleCheckout}>
+        </c-membership-selector>
+    </template>
+
+    <template if:true={showCheckout}>
+        <c-checkout-flow
+            membership-tier={checkoutData.tierName}
+            home-club={checkoutData.location}
+            monthly-price={checkoutData.monthlyPrice}
+            initiation-fee={checkoutData.initiationFee}
+            add-ons={checkoutData.addOns}
+            promo-code={checkoutData.promoCode}
+            total-monthly={checkoutData.totalMonthly}
+            total-due-today={checkoutData.totalDueToday}
+            oncancel={handleCancelCheckout}
+            onordercomplete={handleOrderComplete}>
+        </c-checkout-flow>
+    </template>
+</template>

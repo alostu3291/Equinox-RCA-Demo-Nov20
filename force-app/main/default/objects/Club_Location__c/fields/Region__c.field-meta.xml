@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Region__c</fullName>
+    <label>Region</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>NORTHEAST</fullName>
+                <default>false</default>
+                <label>Northeast</label>
+            </value>
+            <value>
+                <fullName>WEST_COAST</fullName>
+                <default>false</default>
+                <label>West Coast</label>
+            </value>
+            <value>
+                <fullName>MIDWEST</fullName>
+                <default>false</default>
+                <label>Midwest</label>
+            </value>
+            <value>
+                <fullName>SOUTH</fullName>
+                <default>false</default>
+                <label>South</label>
+            </value>
+            <value>
+                <fullName>MOUNTAIN_WEST</fullName>
+                <default>false</default>
+                <label>Mountain West</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

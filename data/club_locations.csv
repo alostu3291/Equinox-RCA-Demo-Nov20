@@ -1,0 +1,13 @@
+Name,Location_Code__c,Address__c,City__c,State__c,Region__c,Membership_Tier__c,Active__c,Monthly_Base_Price__c,Annual_Base_Price__c
+Equinox Hudson Yards,HUDSON_YARDS_NY,"30 Hudson Yards",New York,NY,NORTHEAST,PREMIUM,true,300,3000
+Equinox Kips Bay,KIPS_BAY_NY,"300 E 30th St",New York,NY,NORTHEAST,STANDARD,true,250,2500
+Equinox Brooklyn,BROOKLYN_NY,"194 Joralemon St",Brooklyn,NY,NORTHEAST,STANDARD,true,250,2500
+Equinox Brookline,BROOKLINE_MA,"1330 Beacon St",Brookline,MA,NORTHEAST,STANDARD,true,250,2500
+Equinox San Jose,SAN_JOSE_CA,"The Row Santana Row",San Jose,CA,WEST_COAST,STANDARD,true,250,2500
+Equinox Santa Monica,SANTA_MONICA_CA,"234 Santa Monica Blvd",Santa Monica,CA,WEST_COAST,PREMIUM,true,280,2800
+Equinox Palo Alto,PALO_ALTO_CA,"1 Stanford Shopping Center",Palo Alto,CA,WEST_COAST,PREMIUM,true,280,2800
+Equinox Chicago,CHICAGO_IL,"900 N Michigan Ave",Chicago,IL,MIDWEST,STANDARD,true,250,2500
+Equinox Seattle,SEATTLE_WA,"1730 Minor Ave",Seattle,WA,WEST_COAST,STANDARD,true,250,2500
+Equinox Miami,MIAMI_FL,"1435 Brickell Ave",Miami,FL,SOUTH,PREMIUM,true,280,2800
+Equinox Austin,AUSTIN_TX,"400 Colorado St",Austin,TX,SOUTH,STANDARD,true,250,2500
+Equinox Dallas,DALLAS_TX,"3400 McKinney Ave",Dallas,TX,SOUTH,STANDARD,true,250,2500

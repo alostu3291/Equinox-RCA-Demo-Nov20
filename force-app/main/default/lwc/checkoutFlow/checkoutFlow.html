@@ -1,0 +1,345 @@
+<template>
+    <div class="equinox-checkout">
+        <!-- Show checkout form or confirmation -->
+        <template if:false={orderConfirmed}>
+            <!-- Header -->
+            <div class="checkout-header">
+                <div class="header-content">
+                    <h1 class="checkout-title">Complete Your Membership</h1>
+                    <p class="checkout-subtitle">You're moments away from joining Equinox</p>
+                </div>
+            </div>
+
+            <div class="checkout-container">
+                <!-- Left Column: Forms -->
+                <div class="checkout-forms">
+
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h2 class="section-title">Personal Information</h2>
+
+                        <div class="form-row">
+                            <lightning-input
+                                type="text"
+                                label="First Name"
+                                value={firstName}
+                                onchange={handleFirstNameChange}
+                                required
+                                class="form-field half">
+                            </lightning-input>
+                            <lightning-input
+                                type="text"
+                                label="Last Name"
+                                value={lastName}
+                                onchange={handleLastNameChange}
+                                required
+                                class="form-field half">
+                            </lightning-input>
+                        </div>
+
+                        <lightning-input
+                            type="email"
+                            label="Email Address"
+                            value={email}
+                            onchange={handleEmailChange}
+                            required
+                            class="form-field">
+                        </lightning-input>
+
+                        <lightning-input
+                            type="tel"
+                            label="Phone Number"
+                            value={phone}
+                            onchange={handlePhoneChange}
+                            required
+                            class="form-field">
+                        </lightning-input>
+
+                        <lightning-input
+                            type="date"
+                            label="Date of Birth"
+                            value={birthDate}
+                            onchange={handleBirthDateChange}
+                            required
+                            class="form-field">
+                        </lightning-input>
+                    </div>
+
+                    <!-- Billing Address -->
+                    <div class="form-section">
+                        <h2 class="section-title">Billing Address</h2>
+
+                        <lightning-input
+                            type="text"
+                            label="Street Address"
+                            value={street}
+                            onchange={handleStreetChange}
+                            required
+                            class="form-field">
+                        </lightning-input>
+
+                        <lightning-input
+                            type="text"
+                            label="Apartment, Suite, etc. (Optional)"
+                            value={street2}
+                            onchange={handleStreet2Change}
+                            class="form-field">
+                        </lightning-input>
+
+                        <div class="form-row">
+                            <lightning-input
+                                type="text"
+                                label="City"
+                                value={city}
+                                onchange={handleCityChange}
+                                required
+                                class="form-field half">
+                            </lightning-input>
+                            <lightning-input
+                                type="text"
+                                label="State"
+                                value={state}
+                                onchange={handleStateChange}
+                                required
+                                class="form-field quarter">
+                            </lightning-input>
+                            <lightning-input
+                                type="text"
+                                label="ZIP Code"
+                                value={zipCode}
+                                onchange={handleZipCodeChange}
+                                required
+                                class="form-field quarter">
+                            </lightning-input>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information -->
+                    <div class="form-section">
+                        <h2 class="section-title">Payment Information</h2>
+
+                        <lightning-input
+                            type="text"
+                            label="Cardholder Name"
+                            value={cardholderName}
+                            onchange={handleCardholderNameChange}
+                            required
+                            class="form-field">
+                        </lightning-input>
+
+                        <lightning-input
+                            type="text"
+                            label="Card Number"
+                            value={cardNumber}
+                            onchange={handleCardNumberChange}
+                            placeholder="1234 5678 9012 3456"
+                            maxlength="19"
+                            required
+                            class="form-field">
+                        </lightning-input>
+
+                        <div class="form-row">
+                            <lightning-input
+                                type="text"
+                                label="Expiration Date"
+                                value={expirationDate}
+                                onchange={handleExpirationDateChange}
+                                placeholder="MM/YY"
+                                maxlength="5"
+                                required
+                                class="form-field half">
+                            </lightning-input>
+                            <lightning-input
+                                type="text"
+                                label="CVV"
+                                value={cvv}
+                                onchange={handleCvvChange}
+                                placeholder="123"
+                                maxlength="4"
+                                required
+                                class="form-field half">
+                            </lightning-input>
+                        </div>
+
+                        <div class="security-note">
+                            <lightning-icon icon-name="utility:lock" size="x-small"></lightning-icon>
+                            <span>Your payment information is secure and encrypted</span>
+                        </div>
+                    </div>
+
+                    <!-- Terms & Conditions -->
+                    <div class="form-section">
+                        <lightning-input
+                            type="checkbox"
+                            label="I agree to the Equinox Membership Terms & Conditions"
+                            checked={agreeToTerms}
+                            onchange={handleTermsChange}
+                            required>
+                        </lightning-input>
+
+                        <lightning-input
+                            type="checkbox"
+                            label="I authorize Equinox to charge my card monthly for recurring membership fees"
+                            checked={agreeToRecurring}
+                            onchange={handleRecurringChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Order Summary -->
+                <div class="order-summary-sidebar">
+                    <div class="summary-sticky">
+                        <h2 class="summary-title">Order Summary</h2>
+
+                        <!-- Membership Details -->
+                        <div class="summary-section">
+                            <div class="summary-item">
+                                <span class="item-label">Membership</span>
+                                <span class="item-value">{membershipTier}</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="item-label">Home Club</span>
+                                <span class="item-value">{homeClub}</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <!-- Line Items -->
+                        <div class="summary-section">
+                            <div class="summary-item">
+                                <span class="item-label">Monthly Membership</span>
+                                <span class="item-value">${monthlyPrice}/mo</span>
+                            </div>
+
+                            <template if:true={initiationFee}>
+                                <div class="summary-item">
+                                    <span class="item-label">Initiation Fee</span>
+                                    <span class="item-value">${initiationFee}</span>
+                                </div>
+                            </template>
+
+                            <template if:true={hasAddOns}>
+                                <template for:each={addOns} for:item="addon">
+                                    <div key={addon.id} class="summary-item addon-item">
+                                        <span class="item-label">{addon.name}</span>
+                                        <span class="item-value">+${addon.price}/mo</span>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <template if:true={promoApplied}>
+                                <div class="summary-item promo-item">
+                                    <span class="item-label">Promo Code: {promoCode}</span>
+                                    <span class="item-value discount">-10%</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <!-- Totals -->
+                        <div class="summary-section">
+                            <div class="summary-item total-item">
+                                <span class="item-label">Monthly Total</span>
+                                <span class="item-value total">${totalMonthly}/mo</span>
+                            </div>
+
+                            <template if:true={totalDueToday}>
+                                <div class="summary-item due-item">
+                                    <span class="item-label">Due Today</span>
+                                    <span class="item-value due">${totalDueToday}</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <!-- Complete Order Button -->
+                        <lightning-button
+                            label="Complete Order"
+                            onclick={handleCompleteOrder}
+                            variant="brand"
+                            class="complete-order-btn"
+                            disabled={completeOrderDisabled}>
+                        </lightning-button>
+
+                        <div class="cancel-link">
+                            <a href="#" onclick={handleCancel}>Cancel and return</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </template>
+
+        <!-- Order Confirmation -->
+        <template if:true={orderConfirmed}>
+            <div class="confirmation-container">
+                <div class="confirmation-content">
+                    <div class="success-icon">
+                        <lightning-icon icon-name="action:approval" size="large"></lightning-icon>
+                    </div>
+
+                    <h1 class="confirmation-title">Welcome to Equinox</h1>
+                    <p class="confirmation-subtitle">Your membership has been confirmed</p>
+
+                    <div class="confirmation-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Order Number</span>
+                            <span class="detail-value">{orderNumber}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Membership</span>
+                            <span class="detail-value">{membershipTier}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Home Club</span>
+                            <span class="detail-value">{homeClub}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Email</span>
+                            <span class="detail-value">{email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Monthly Billing</span>
+                            <span class="detail-value">${totalMonthly}/month</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Amount Charged Today</span>
+                            <span class="detail-value total">${totalDueToday}</span>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h3 class="next-steps-title">What's Next?</h3>
+                        <ul class="next-steps-list">
+                            <li>A confirmation email has been sent to {email}</li>
+                            <li>Your membership card will arrive in 5-7 business days</li>
+                            <li>Download the Equinox app to book classes and track your progress</li>
+                            <li>Visit your home club to complete orientation and get started</li>
+                        </ul>
+                    </div>
+
+                    <div class="confirmation-actions">
+                        <lightning-button
+                            label="View My Account"
+                            variant="brand"
+                            onclick={handleViewAccount}
+                            class="primary-action-btn">
+                        </lightning-button>
+                        <lightning-button
+                            label="Download Mobile App"
+                            variant="neutral"
+                            onclick={handleDownloadApp}
+                            class="secondary-action-btn">
+                        </lightning-button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>
